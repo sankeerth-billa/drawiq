@@ -1,0 +1,38 @@
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drawiq"
+version = "0.1.0"
+description = "Statistical and machine learning analysis of lottery draws."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Sankeerth Billa" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9"
+]
+
+[project.urls]
+Repository = "https://github.com/sankeerth-billa/drawiq"
+Issues = "https://github.com/sankeerth-billa/drawiq/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
