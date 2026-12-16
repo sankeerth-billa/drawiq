@@ -12,7 +12,10 @@ requires-python = ">=3.12"
 authors = [
     { name = "Sankeerth Billa" }
 ]
-dependencies = []
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+]
 
 [project.optional-dependencies]
 dev = [
