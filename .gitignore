@@ -227,3 +227,5 @@ __marimo__/
 
 /data/processed/*
 !/data/processed/.gitkeep
+# Generated research figures
+/reports/figures/
