@@ -15,9 +15,11 @@ authors = [
 dependencies = [
     "pandas>=2.2",
     "openpyxl>=3.1",
+    "matplotlib>=3.9",
 ]
 
 [project.optional-dependencies]
+research = ["jupyterlab>=4.0", "ipykernel>=6.29"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.9"

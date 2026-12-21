@@ -39,29 +39,39 @@ source information, quality checks, and known limitations.
 
 ## Project Structure
 
-```text
+~~~text
 drawiq/
 ├── data/
 │   ├── raw/
 │   └── processed/
 ├── docs/
-│   └── data_sources.md
+│   ├── data_sources.md
+│   └── exploratory_analysis.md
 ├── notebooks/
+│   └── 01_maryland_pick3_eda.ipynb
+├── reports/
+│   └── figures/ (generated locally)
 ├── src/
 │   └── drawiq/
 │       ├── __init__.py
 │       ├── ingestion.py
 │       ├── validation.py
-│       └── pipeline.py
+│       ├── pipeline.py
+│       ├── analysis.py
+│       ├── visualization.py
+│       └── reporting.py
 ├── tests/
 │   ├── test_package.py
 │   ├── test_ingestion.py
 │   ├── test_validation.py
-│   └── test_pipeline.py
+│   ├── test_pipeline.py
+│   ├── test_analysis.py
+│   ├── test_visualization.py
+│   └── test_reporting.py
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
-```
+~~~
 
 ## Getting Started
 
@@ -114,6 +124,68 @@ df = pd.read_csv(
 )
 ```
 
+## Exploratory Data Analysis
+
+The exploratory analysis examines:
+
+- Overall digit frequencies.
+- Positional digit distributions.
+- Historical outcome frequencies.
+- Midday and evening draw distributions.
+- Annual dataset coverage.
+- Temporal variation in digit frequencies.
+
+### Preliminary findings
+
+- The dataset contains 36,486 individual digit observations.
+- All 1,000 possible three-digit outcomes are represented.
+- Overall digit proportions remain within approximately
+  0.21 percentage points of the uniform expectation.
+- Observed differences do not establish statistical
+  significance or future predictability.
+
+See [Exploratory Analysis](docs/exploratory_analysis.md)
+for the complete descriptive findings and limitations.
+
+### Generate research figures
+
+After processing the historical dataset, run:
+
+~~~bash
+MPLBACKEND=Agg python -m drawiq.reporting --input data/processed/maryland_pick3.csv --output-dir reports/figures
+~~~
+
+The reporting pipeline generates six research figures.
+Generated figures are excluded from version control.
+
+### Research notebook
+
+Install the optional research dependencies:
+
+~~~bash
+python -m pip install -e ".[dev,research]"
+~~~
+
+Register the project kernel:
+
+~~~bash
+python -m ipykernel install --user --name drawiq --display-name "Python (DrawIQ)"
+~~~
+
+Launch JupyterLab:
+
+~~~bash
+python -m jupyterlab
+~~~
+
+Open [Maryland Pick 3 EDA](notebooks/01_maryland_pick3_eda.ipynb)
+and select the DrawIQ kernel.
+
+The notebook reuses the analytical and reporting modules
+to reproduce the descriptive research findings.
+
+Notebook outputs are excluded from the published notebook.
+
 ## Development
 
 Run the tests:
@@ -138,7 +210,7 @@ Tests use synthetic data and do not require the historical workbook.
 - [x] Data validation
 - [x] Automated processing pipeline
 - [x] Historical completeness audit
-- [ ] Exploratory data analysis
+- [x] Exploratory data analysis
 - [ ] Statistical randomness testing
 - [ ] Feature engineering
 - [ ] Baseline and machine learning models
