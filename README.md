@@ -46,9 +46,11 @@ drawiq/
 │   └── processed/
 ├── docs/
 │   ├── data_sources.md
-│   └── exploratory_analysis.md
+│   ├── exploratory_analysis.md
+│   └── statistical_analysis.md
 ├── notebooks/
-│   └── 01_maryland_pick3_eda.ipynb
+│   ├── 01_maryland_pick3_eda.ipynb
+│   └── 02_maryland_pick3_randomness.ipynb
 ├── reports/
 │   └── figures/ (generated locally)
 ├── src/
@@ -59,7 +61,12 @@ drawiq/
 │       ├── pipeline.py
 │       ├── analysis.py
 │       ├── visualization.py
-│       └── reporting.py
+│       ├── reporting.py
+│       ├── statistical_tests.py
+│       ├── temporal.py
+│       ├── correction.py
+│       ├── statistical_analysis.py
+│       └── statistical_visualization.py
 ├── tests/
 │   ├── test_package.py
 │   ├── test_ingestion.py
@@ -67,7 +74,12 @@ drawiq/
 │   ├── test_pipeline.py
 │   ├── test_analysis.py
 │   ├── test_visualization.py
-│   └── test_reporting.py
+│   ├── test_reporting.py
+│   ├── test_correction.py
+│   ├── test_statistical_tests.py
+│   ├── test_temporal.py
+│   ├── test_statistical_analysis.py
+│   └── test_statistical_visualization.py
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -186,6 +198,65 @@ to reproduce the descriptive research findings.
 
 Notebook outputs are excluded from the published notebook.
 
+## Statistical Randomness Analysis
+
+The statistical research pipeline evaluates five categories
+of hypothesis tests:
+
+| Method | Experiments |
+|---|---:|
+| Uniformity testing | 5 |
+| Positional independence | 3 |
+| Session independence | 3 |
+| Temporal autocorrelation | 15 |
+| Runs testing | 3 |
+| Total | 29 |
+
+Temporal analysis preserves scheduled draw intervals and
+accounts for missing observations.
+
+Holm-Bonferroni correction is applied across all 29 tests
+to control the family-wise error rate.
+
+### Statistical findings
+
+| Metric | Result |
+|---|---:|
+| Historical observations | 12,162 |
+| Hypothesis tests | 29 |
+| Raw significant results | 2 |
+| Adjusted significant results | 0 |
+| Minimum raw p-value | 0.020 |
+| Minimum adjusted p-value | 0.580 |
+| Maximum absolute autocorrelation | 0.020594 |
+
+At the 5% significance level, none of the experiments
+remained significant after multiple-testing correction.
+
+These results do not establish complete randomness or
+demonstrate future predictability.
+
+See [Statistical Analysis](docs/statistical_analysis.md)
+for the complete methodology, results, and limitations.
+
+### Statistical research notebook
+
+Open [Maryland Pick 3 Randomness Analysis](notebooks/02_maryland_pick3_randomness.ipynb)
+using the DrawIQ Jupyter kernel.
+
+The notebook executes the statistical pipeline and generates
+four research figures covering p-values, autocorrelation,
+runs statistics, and significance decisions.
+
+To execute the notebook from the repository root:
+
+~~~bash
+OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg python -m jupyter nbconvert --to notebook --execute --output-dir reports/figures --ExecutePreprocessor.timeout=120 notebooks/02_maryland_pick3_randomness.ipynb
+~~~
+
+The historical dataset must be processed before execution.
+Generated outputs remain excluded from version control.
+
 ## Development
 
 Run the tests:
@@ -211,7 +282,7 @@ Tests use synthetic data and do not require the historical workbook.
 - [x] Automated processing pipeline
 - [x] Historical completeness audit
 - [x] Exploratory data analysis
-- [ ] Statistical randomness testing
+- [x] Statistical randomness testing
 - [ ] Feature engineering
 - [ ] Baseline and machine learning models
 - [ ] Chronological model evaluation
