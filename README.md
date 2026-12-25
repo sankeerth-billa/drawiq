@@ -47,10 +47,13 @@ drawiq/
 ├── docs/
 │   ├── data_sources.md
 │   ├── exploratory_analysis.md
-│   └── statistical_analysis.md
+│   ├── statistical_analysis.md
+│   ├── experimental_design.md
+│   └── feature_engineering.md
 ├── notebooks/
 │   ├── 01_maryland_pick3_eda.ipynb
-│   └── 02_maryland_pick3_randomness.ipynb
+│   ├── 02_maryland_pick3_randomness.ipynb
+│   └── 03_maryland_pick3_features.ipynb
 ├── reports/
 │   └── figures/ (generated locally)
 ├── src/
@@ -66,7 +69,10 @@ drawiq/
 │       ├── temporal.py
 │       ├── correction.py
 │       ├── statistical_analysis.py
-│       └── statistical_visualization.py
+│       ├── statistical_visualization.py
+│       ├── features.py
+│       ├── targets.py
+│       └── feature_pipeline.py
 ├── tests/
 │   ├── test_package.py
 │   ├── test_ingestion.py
@@ -79,7 +85,9 @@ drawiq/
 │   ├── test_statistical_tests.py
 │   ├── test_temporal.py
 │   ├── test_statistical_analysis.py
-│   └── test_statistical_visualization.py
+│   ├── test_statistical_visualization.py
+│   ├── test_features.py
+│   └── test_feature_pipeline.py
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -257,6 +265,82 @@ OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg python -m jupyter nbconvert --to notebook 
 The historical dataset must be processed before execution.
 Generated outputs remain excluded from version control.
 
+## Feature Engineering
+
+The feature pipeline constructs historical and calendar
+features for supervised learning experiments.
+
+| Feature group | Count |
+|---|---:|
+| Calendar and session | 5 |
+| Historical digit lags | 21 |
+| Lag availability | 7 |
+| Rolling digit frequencies | 120 |
+| Rolling observation counts | 4 |
+| Rolling means | 12 |
+| Rolling standard deviations | 12 |
+| Total | 181 |
+
+Historical features use scheduled draw slots and exclude
+current and future outcomes.
+
+Missing historical observations are preserved rather than
+replaced with fabricated values.
+
+### Build a supervised dataset
+
+~~~python
+from drawiq.analysis import load_processed_draws
+from drawiq.feature_pipeline import build_supervised_dataset
+
+df = load_processed_draws(
+    "data/processed/maryland_pick3.csv"
+)
+
+X, y = build_supervised_dataset(df)
+~~~
+
+The feature matrix contains 12,162 observations and
+181 candidate features. The target matrix contains three
+individual digit labels and the complete outcome.
+
+Draw-slot identifiers are retained as indexes and excluded
+from model inputs.
+
+### Experimental design
+
+| Partition | Observations |
+|---|---:|
+| Training | 8,513 |
+| Validation | 1,824 |
+| Retrospective testing | 1,825 |
+
+Partitions are chronological and are not shuffled.
+
+The primary evaluation metric is per-digit log loss.
+Models will be compared against uniform and
+historical-frequency baselines.
+
+The historical dataset has already been explored.
+A separate prospective evaluation is required for
+stronger evidence of generalization.
+
+See [Experimental Design](docs/experimental_design.md)
+and [Feature Engineering](docs/feature_engineering.md)
+for the methodology and limitations.
+
+### Feature engineering notebook
+
+Open [Maryland Pick 3 Features](notebooks/03_maryland_pick3_features.ipynb)
+using the DrawIQ Jupyter kernel.
+
+The notebook reproduces feature construction, dataset
+quality assessment, chronological partitioning and
+leakage verification.
+
+Candidate features have not yet demonstrated predictive
+value.
+
 ## Development
 
 Run the tests:
@@ -283,7 +367,7 @@ Tests use synthetic data and do not require the historical workbook.
 - [x] Historical completeness audit
 - [x] Exploratory data analysis
 - [x] Statistical randomness testing
-- [ ] Feature engineering
+- [x] Feature engineering
 - [ ] Baseline and machine learning models
 - [ ] Chronological model evaluation
 - [ ] Historical dataset expansion
