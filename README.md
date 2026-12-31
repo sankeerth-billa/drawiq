@@ -49,11 +49,13 @@ drawiq/
 │   ├── exploratory_analysis.md
 │   ├── statistical_analysis.md
 │   ├── experimental_design.md
-│   └── feature_engineering.md
+│   ├── feature_engineering.md
+│   └── machine_learning.md
 ├── notebooks/
 │   ├── 01_maryland_pick3_eda.ipynb
 │   ├── 02_maryland_pick3_randomness.ipynb
-│   └── 03_maryland_pick3_features.ipynb
+│   ├── 03_maryland_pick3_features.ipynb
+│   └── 04_maryland_pick3_machine_learning.ipynb
 ├── reports/
 │   └── figures/ (generated locally)
 ├── src/
@@ -72,7 +74,14 @@ drawiq/
 │       ├── statistical_visualization.py
 │       ├── features.py
 │       ├── targets.py
-│       └── feature_pipeline.py
+│       ├── feature_pipeline.py
+│       ├── splitting.py
+│       ├── metrics.py
+│       ├── baselines.py
+│       ├── preprocessing.py
+│       ├── models.py
+│       ├── experiments.py
+│       └── model_visualization.py
 ├── tests/
 │   ├── test_package.py
 │   ├── test_ingestion.py
@@ -87,7 +96,14 @@ drawiq/
 │   ├── test_statistical_analysis.py
 │   ├── test_statistical_visualization.py
 │   ├── test_features.py
-│   └── test_feature_pipeline.py
+│   ├── test_feature_pipeline.py
+│   ├── test_splitting.py
+│   ├── test_metrics.py
+│   ├── test_baselines.py
+│   ├── test_preprocessing.py
+│   ├── test_models.py
+│   ├── test_experiments.py
+│   └── test_model_visualization.py
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -293,9 +309,7 @@ replaced with fabricated values.
 from drawiq.analysis import load_processed_draws
 from drawiq.feature_pipeline import build_supervised_dataset
 
-df = load_processed_draws(
-    "data/processed/maryland_pick3.csv"
-)
+df = load_processed_draws("data/processed/maryland_pick3.csv")
 
 X, y = build_supervised_dataset(df)
 ~~~
@@ -341,6 +355,47 @@ leakage verification.
 Candidate features have not yet demonstrated predictive
 value.
 
+## Machine Learning Analysis
+
+DrawIQ compares five probabilistic model families using
+chronologically separated training and validation observations.
+
+| Model | Validation log loss |
+| --- | ---: |
+| Uniform baseline | 2.302585 |
+| Historical frequency | 2.303055 |
+| Random forest | 2.303177 |
+| XGBoost | 2.303743 |
+| Logistic regression | 2.303930 |
+
+None of the tested alternative models improved validation
+log loss relative to uniform probabilities.
+
+The experiment includes 181 engineered features, 438 transformed
+features and eleven supervised model configurations.
+
+### Reproduce the model comparison
+
+~~~python
+from drawiq.analysis import load_processed_draws
+from drawiq.experiments import run_validation_experiment
+
+df = load_processed_draws("data/processed/maryland_pick3.csv")
+
+summary = run_validation_experiment(df)
+
+print(summary.to_string(index=False))
+~~~
+
+See [Machine Learning Analysis](docs/machine_learning.md)
+for the methodology, experimental results and limitations.
+
+The [machine learning notebook](notebooks/04_maryland_pick3_machine_learning.ipynb)
+reproduces the supervised learning experiments and visualizations.
+
+The retrospective test partition remains reserved for the
+next evaluation phase.
+
 ## Development
 
 Run the tests:
@@ -368,7 +423,7 @@ Tests use synthetic data and do not require the historical workbook.
 - [x] Exploratory data analysis
 - [x] Statistical randomness testing
 - [x] Feature engineering
-- [ ] Baseline and machine learning models
+- [x] Baseline and machine learning models
 - [ ] Chronological model evaluation
 - [ ] Historical dataset expansion
 - [ ] Interactive dashboard
